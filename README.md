@@ -67,5 +67,7 @@ PUT _index_template/docker-logs-template
 
 
 [https://share.gemini.google/eKzlCEfATwo9](https://share.gemini.google/eKzlCEfATwo9)
+
 [https://github.com/elastic/elasticsearch-ruby/issues/2665](https://github.com/elastic/elasticsearch-ruby/issues/2665)
+
 [https://share.google/aimode/nVq5KcrGXAj7nB9Ge](https://share.google/aimode/nVq5KcrGXAj7nB9Ge)
