@@ -1,8 +1,12 @@
 # docker_logging
-How to setup logging on Docker using EFK (Elasticsearch, Fluentd and Kibana)
-
+## How to setup logging on Docker using EFK (Elasticsearch, Fluentd and Kibana) ##
 
 The Elasticsearch, Kibana and APM version used in the docker-compose file is version 8.18.0.
+
+Once the containers in the stack are up and running fine, make sure you create the kibana_system user account to enable Kibana access to Elasticsearch by running the script below and following the instructions:
+```
+docker exec -it elasticsearch bin/elasticsearch-reset-password -u kibana_system --interactive
+```
 
 Indices created are now created under Data Streams. The indices would be hidden because of a fullstop in front of the index.
 If the name of an index is docker-logs-* (based on the efk_stack/fluentd/conf/fluent.conf config file):
