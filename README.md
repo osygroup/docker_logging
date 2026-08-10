@@ -3,7 +3,7 @@
 
 The Elasticsearch, Kibana and APM version used in the docker-compose file is version 8.18.0.
 
-You can startup the stack with the following commands:
+You can startup the stack with the following commands from inside the efk_stack directory:
 ```
 docker compose build --no-cache fluentd
 docker compose up -d
