@@ -3,6 +3,12 @@
 
 The Elasticsearch, Kibana and APM version used in the docker-compose file is version 8.18.0.
 
+You can startup the stack with the following commands:
+```
+docker compose build --no-cache fluentd
+docker compose up -d
+```
+
 Once the containers in the stack are up and running fine, make sure you create the kibana_system user account to enable Kibana access to Elasticsearch by running the script below and following the instructions:
 ```
 docker exec -it elasticsearch bin/elasticsearch-reset-password -u kibana_system --interactive
