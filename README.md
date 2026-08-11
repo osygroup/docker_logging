@@ -16,16 +16,13 @@ docker exec -it elasticsearch bin/elasticsearch-reset-password -u kibana_system 
 
 Based on the efk_stack/fluentd/conf/fluent.conf config file, Fluentd is configured to get logs from only docker containers that have the label "logging=enabled". This is to ensure that we don't collect logs from containers that we don't need their logs stored.
 
-Indices created are now created under Data Streams. The indices would be hidden because of a fullstop in front of the index.
-If the name of an index is docker-logs-* (based on the fluent.conf config file):
+Indices created by Fluentd are standalone indices, unlike OpenTelemetry indices that are created under Data Streams.
+If the name of an index is docker-logs-* (based on the fluent.conf config file), the Daily indices name would look like this: 
+docker-logs-2026.07.02
 
-The Daily Data Stream name would look like this: docker-logs-2026.07.02
+We will use a Legacy index template (from Elasticsearch v8.7.0) to manage the indices.
 
-Daily index created would look like this: .ds-docker-logs-2026.07.02-2026.07.02-000001
-
-Deleting an index using ILM also deletes the Data Stream that the index is created in.
-
-Newer Elasticsearch versions already have default Index Templates that automatically filters out Data Streams and Indices that start with "logs", "otel" and manages them, we won't create our indices starting with these words. Applying our own policy on the Data Streams and Indices won't work because they are managed by another policy.
+Newer Elasticsearch versions (like  the 8.18.0 used in our docker-compose file) already have default Index Templates that automatically filters out Data Streams and Indices that start with "logs", "otel" and manages them, we won't create our indices starting with these words. Applying our own policy on the Indices won't work because they are managed by another policy.
 Hence we used the word "docker-logs" so that the Data Streams and indices created won't be automatically managed by any default Index Templates.
 
 #### Create a policy (where min_age is the highest age for a log/index):
@@ -50,24 +47,17 @@ PUT _ilm/policy/deleteOldIndices
 
 #### Assign new policy to existing docker-logs-* indices:
 ```
-PUT docker-logs-*/_settings
+PUT /docker-logs-*/_settings?pretty
 {
-  "index.lifecycle.name": "deleteOldIndices"
+  "lifecycle.name": "deleteOldIndices"
 }
 ```
 
-#### Create template for docker-logs-* indices:
+#### Create legacy template for docker-logs-* indices:
 ```
-PUT _index_template/docker-logs-template
+PUT /_template/docker-logs-template?pretty
 {
-  "index_patterns": ["docker-logs-*"],
-  "data_stream": {},
-  "priority": 500,
-  "template": {
-    "settings": {
-      "index.lifecycle.name": "deleteOldIndices"
-    }
-  }
+"index_patterns": ["docker-logs-*"], "settings": { "index.lifecycle.name": "deleteOldIndices" }
 }
 ```
 
